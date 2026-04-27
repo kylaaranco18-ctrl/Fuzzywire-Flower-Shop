@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fuzzy Wire Flower Shop</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:Arial,sans-serif; }
+body { background:#fff0f5; }
+
+/* Header & Banner */
+header { background:#ff4d6d; color:white; text-align:center; padding:15px; position:sticky; top:0; z-index:1000; }
+header h1 { font-size:20px; }
+header p { font-size:14px; }
+.banner-carousel { width:100%; overflow:hidden; margin-top:10px; }
+.banner-carousel img { width:100%; border-radius:12px; }
+
+/* Categories */
+.categories { display:flex; overflow-x:auto; margin:10px; gap:10px; }
+.category { min-width:120px; background:white; padding:10px; border-radius:12px; text-align:center; cursor:pointer; flex-shrink:0; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
+.category:hover { background:#ffccd9; }
+
+/* Products Grid */
+#productGrid { padding:15px; }
+.category-section { margin-bottom:25px; }
+.category-section h2 { color:#ff4d6d; margin-bottom:10px; }
+.designs-container { display:flex; gap:12px; overflow-x:auto; }
+
+/* Card */
+.card { min-width:150px; background:white; border-radius:12px; padding:10px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.1); flex-shrink:0; }
+.card img { width:100%; height:120px; object-fit:cover; border-radius:10px; }
+.card h3 { font-size:16px; color:#ff4d6d; margin:8px 0 4px; }
+.btn { background:#ff4d6d; color:white; border:none; padding:5px 10px; border-radius:8px; cursor:pointer; margin-top:5px; }
+
+/* Cart */
+.cart-toggle { position:fixed; bottom:20px; right:20px; background:#ff4d6d; color:white; border-radius:50%; width:50px; height:50px; display:flex; justify-content:center; align-items:center; font-size:24px; cursor:pointer; box-shadow:0 4px 8px rgba(0,0,0,0.3); z-index:1001; }
+.cart-container { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top-left-radius:12px; border-top-right-radius:12px; max-height:400px; overflow-y:auto; transform:translateY(100%); transition:transform 0.3s ease-in-out; z-index:1000; }
+.cart-container.active { transform:translateY(0); }
+.cart-header { background:#ff4d6d; color:white; padding:10px; text-align:center; font-weight:bold; border-top-left-radius:12px; border-top-right-radius:12px; }
+.cart-items { padding:10px; }
+.cart-item { display:flex; align-items:center; margin-bottom:8px; padding:5px 0; border-bottom:1px solid #f1f1f1; }
+.cart-item img { width:50px; height:50px; object-fit:cover; border-radius:8px; margin-right:10px; }
+.item-details { flex:1; }
+.item-controls button { margin:0 2px; background:#ff4d6d; color:white; border-radius:6px; font-size:12px; padding:3px 6px; }
+.cart-footer { padding:10px; display:flex; justify-content:space-between; font-weight:bold; font-size:16px; }
+
+/* Checkout Form */
+.checkout-form { display:none; background:#fff0f5; padding:15px; margin:15px; border-radius:12px; }
+.checkout-form.active { display:block; }
+.checkout-form input, .checkout-form textarea, .checkout-form select { width:100%; padding:8px; margin:5px 0 10px 0; border-radius:6px; border:1px solid #ccc; }
+
+footer { text-align:center; padding:10px; background:#ff4d6d; color:white; margin-top:60px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌸 Fuzzy Wire Flower Shop</h1>
+<p>Handmade • Eco-Friendly • Custom Bouquets</p>
+</header>
+
+<!-- Banner -->
+<div class="banner-carousel">
+  <img src="https://pia.gov.ph/wp-content/uploads/2025/10/1000041555.jpg" alt="Shop Banner">
+</div>
+
+<!-- Categories -->
+<div class="categories">
+  <div class="category" onclick="displayAll()">All</div>
+  <div class="category" onclick="filterCategory('Tulips')">Tulips</div>
+  <div class="category" onclick="filterCategory('Hibiscus')">Hibiscus</div>
+  <div class="category" onclick="filterCategory('Sunflower')">Sunflower</div>
+  <div class="category" onclick="filterCategory('Custom')">Custom</div>
+</div>
+
+<!-- Products Grid -->
+<div id="productGrid"></div>
+
+<!-- Cart -->
+<div class="cart-toggle" onclick="toggleCart()">🛒</div>
+<div class="cart-container" id="cartContainer">
+  <div class="cart-header">Your Cart</div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-footer">
+    <span>Total: ₱<span id="cartTotal">0</span></span>
+    <button class="btn" onclick="showCheckoutForm()">Checkout</button>
+  </div>
+</div>
+
+<!-- Checkout -->
+<div class="checkout-form" id="checkoutForm">
+<h3>Checkout Form</h3>
+<input type="text" id="name" placeholder="Your Name" required>
+<input type="text" id="address" placeholder="Your Address" required>
+<label for="paymentMethod">Payment Method</label>
+<select id="paymentMethod">
+<option value="gcash">GCash (09212885495)</option>
+<option value="cod">Cash on Delivery (COD)</option>
+</select>
+<textarea id="note" placeholder="Note (Optional)"></textarea>
+<p>Total: ₱<span id="checkoutTotal">0</span></p>
+<button class="btn" onclick="completeCheckout()">Confirm Purchase</button>
+</div>
+
+<footer>
+<p>© 2026 Fuzzy Wire Flower Shop | Made with 💖</p>
+</footer>
+
+<script>
+const allProducts = [
+  {category:"Tulips", designs:[
+    {name:"Tulips 1", price:150, image:"https://i.pinimg.com/736x/e8/28/f1/e828f172cf0c5e85ec1c867cd7127f4a.jpg"},
+    {name:"Tulips 2", price:160, image:"https://i.pinimg.com/736x/2b/a2/91/2ba29112d88f83ecca0a372b77d4c5b4.jpg"},
+    {name:"Tulips 3", price:155, image:"https://i.pinimg.com/736x/47/15/72/471572e6936fa684a9421f2e5d6e3374.jpg"},
+    {name:"Tulips 4", price:170, image:"https://i.pinimg.com/736x/af/58/07/af580773d3f30acf531e69a0954375b1.jpg"},
+    {name:"Tulips 5", price:175, image:"https://i.pinimg.com/736x/d2/1d/10/d21d1027de23bb8eb3ef57cb6f9abf62.jpg"}
+  ]},
+  {category:"Hibiscus", designs:[
+    {name:"Hibiscus 1", price:200, image:"https://i.pinimg.com/1200x/a7/09/0f/a7090f5dbdebfd2d382e9877093a87ec.jpg"},
+    {name:"Hibiscus 2", price:210, image:"https://i.pinimg.com/736x/f1/79/1d/f1791d76a6df61e690dd469a2d428b1d.jpg"},
+    {name:"Hibiscus 3", price:205, image:"https://i.pinimg.com/736x/d3/25/48/d3254895d812c25dcca2283b4f0146af.jpg"},
+    {name:"Hibiscus 4", price:215, image:"https://i.pinimg.com/736x/a5/c5/da/a5c5dada12a660af45f8ca2640040b77.jpg"},
+    {name:"Hibiscus 5", price:220, image:"https://i.pinimg.com/736x/1c/8b/27/1c8b27a6eac1bbbdf0db20a653d8ebea.jpg"}
+  ]},
+  {category:"Sunflower", designs:[
+    {name:"Sunflower 1", price:180, image:"https://i.pinimg.com/1200x/ee/57/b0/ee57b0b5942cdd27810a7f9d89667cd1.jpg"},
+    {name:"Sunflower 2", price:185, image:"https://i.pinimg.com/1200x/ac/63/6e/ac636e7f2c85481d9a02b948d605d7cc.jpg"},
+    {name:"Sunflower 3", price:190, image:"https://i.pinimg.com/736x/40/d8/c8/40d8c8a36e3f455e32ee310cac6cfa6c.jpg"},
+    {name:"Sunflower 4", price:195, image:"https://i.pinimg.com/736x/de/7f/b4/de7fb4058ccbcace57066e7086bcdd1c.jpg"},
+    {name:"Sunflower 5", price:200, image:"https://i.pinimg.com/736x/46/39/d5/4639d59686aa15ea61a1d92dbc5fc6f9.jpg"}
+  ]},
+  {category:"Custom", designs:[
+    {name:"Custom 1", price:250, image:"https://i.pinimg.com/736x/75/a5/31/75a531cfb06608a51be237b5ce58641d.jpg"},
+    {name:"Custom 2", price:255, image:"https://i.pinimg.com/736x/d6/8c/a7/d68ca76c7090d7bbb64c3d40b272c9c8.jpg"},
+    {name:"Custom 3", price:260, image:"https://i.pinimg.com/1200x/76/90/65/7690652eab53abc1fe72ad1bd3cf93d0.jpg"},
+    {name:"Custom 4", price:265, image:"https://i.pinimg.com/736x/96/45/26/964526421e45615301dbe59cdf641c24.jpg"},
+    {name:"Custom 5", price:270, image:"https://i.pinimg.com/736x/08/d8/e7/08d8e7e295005fa3cc98cc5e0fb64185.jpg"}
+  ]}
+];
+
+let cart=[];
+const productGrid = document.getElementById('productGrid');
+
+// Display all designs grouped under each category
+function displayAll(){
+  productGrid.innerHTML='';
+  allProducts.forEach(cat=>{
+    const section = document.createElement('div');
+    section.className='category-section';
+    section.innerHTML=`<h2>${cat.category}</h2>`;
+    const designsContainer=document.createElement('div');
+    designsContainer.className='designs-container';
+    cat.designs.forEach(design=>{
+      const card=document.createElement('div');
+      card.className='card';
+      card.innerHTML=`<img src="${design.image}" alt="${design.name}"><h3>${design.name}</h3><div>₱${design.price}</div>
+      <button class="btn" onclick="addToCart('${design.name}',${design.price},'${design.image}')">Add to Cart</button>`;
+      designsContainer.appendChild(card);
+    });
+    section.appendChild(designsContainer);
+    productGrid.appendChild(section);
+  });
+}
+
+// Filter by single category
+function filterCategory(cat){
+  productGrid.innerHTML='';
+  const category=allProducts.find(c=>c.category===cat);
+  if(category){
+    const section=document.createElement('div');
+    section.className='category-section';
+    section.innerHTML=`<h2>${category.category}</h2>`;
+    const designsContainer=document.createElement('div');
+    designsContainer.className='designs-container';
+    category.designs.forEach(design=>{
+      const card=document.createElement('div');
+      card.className='card';
+      card.innerHTML=`<img src="${design.image}" alt="${design.name}"><h3>${design.name}</h3><div>₱${design.price}</div>
+      <button class="btn" onclick="addToCart('${design.name}',${design.price},'${design.image}')">Add to Cart</button>`;
+      designsContainer.appendChild(card);
+    });
+    section.appendChild(designsContainer);
+    productGrid.appendChild(section);
+  }
+}
+
+// Cart Functions
+function addToCart(name,price,image){
+  const existing=cart.find(i=>i.name===name);
+  if(existing){ existing.qty+=1; }
+  else{ cart.push({name,price,image,qty:1}); }
+  alert(`${name} added to cart!`);
+  updateCart();
+}
+
+function updateCart(){
+  const cartItems=document.getElementById('cartItems');
+  cartItems.innerHTML='';
+  let total=0;
+  cart.forEach(item=>{
+    total+=item.price*item.qty;
+    const div=document.createElement('div');
+    div.className='cart-item';
+    div.innerHTML=`<img src="${item.image}" alt="${item.name}"><div class="item-details">${item.name}<br>₱${item.price} x${item.qty} = ₱${item.price*item.qty}</div>
+    <div class="item-controls">
+      <button onclick="changeQty('${item.name}',1)">+</button>
+      <button onclick="changeQty('${item.name}',-1)">-</button>
+      <button onclick="removeFromCart('${item.name}')">Remove</button>
+    </div>`;
+    cartItems.appendChild(div);
+  });
+  document.getElementById('cartTotal').innerText=total;
+  document.getElementById('checkoutTotal').innerText=total;
+}
+
+function toggleCart(){ document.getElementById('cartContainer').classList.toggle('active'); }
+function removeFromCart(name){ cart=cart.filter(i=>i.name!==name); updateCart(); }
+function changeQty(name,delta){ const item=cart.find(i=>i.name===name); if(item){ item.qty+=delta;if(item.qty<1) removeFromCart(name);} updateCart(); }
+
+function showCheckoutForm(){ if(cart.length===0){alert("Your cart is empty!"); return;} document.getElementById('checkoutForm').classList.add('active'); toggleCart(); }
+
+function completeCheckout(){
+  const name=document.getElementById('name').value;
+  const address=document.getElementById('address').value;
+  const payment=document.getElementById('paymentMethod').value;
+  if(!name || !address){alert("Please fill in your name and address."); return;}
+  const total=cart.reduce((sum,i)=>sum+i.price*i.qty,0);
+  let paymentMsg = payment==="gcash"? "Please pay via GCash 09212885495" : "You chose Cash on Delivery (COD)";
+  alert(`Thank you ${name}!\nTotal: ₱${total}\nDelivery Address: ${address}\n${paymentMsg}`);
+  cart=[]; updateCart();
+  document.getElementById('checkoutForm').classList.remove('active');
+}
+
+// Display all by default
+displayAll();
+</script>
+
+</body>
+</html>
